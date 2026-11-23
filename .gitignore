@@ -1,0 +1,11 @@
+# Third-party diagrams by Akshay Shinde (@ConsciousRide): local reference only
+docs/architecture/*.jpg
+
+.env
+*.local.env
+bin/
+dist/
+coverage*.out
+*.test
+*.pprof
+tmp/
