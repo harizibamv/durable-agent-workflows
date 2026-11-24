@@ -23,6 +23,8 @@ const (
 )
 
 // tokenBucket refills by elapsed time and takes one token. It uses the Redis clock, so all API processes agree.
+//
+//nolint:gochecknoglobals // a constant script with its precomputed hash
 var tokenBucket = redis.NewScript(`
 local rate, burst = tonumber(ARGV[1]), tonumber(ARGV[2])
 local t = redis.call('TIME')

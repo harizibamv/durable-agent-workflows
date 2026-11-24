@@ -16,6 +16,7 @@ import (
 	"durable-agent-workflows/apps/backend/durable"
 	"durable-agent-workflows/apps/backend/internal/config"
 	"durable-agent-workflows/apps/backend/internal/lib/blob"
+	"durable-agent-workflows/apps/backend/internal/lib/failpoint"
 	"durable-agent-workflows/apps/backend/internal/logger"
 	"durable-agent-workflows/apps/backend/internal/model"
 	"durable-agent-workflows/apps/backend/internal/repository"
@@ -45,7 +46,7 @@ type Worker struct {
 
 type activation struct {
 	token  int64
-	cancel context.CancelFunc
+	cancel context.CancelCauseFunc
 }
 
 // NewWorker creates a worker for the configured versions of the registry.
@@ -158,14 +159,14 @@ func (w *Worker) Claim(ctx context.Context, n int) ([]repository.Lease, error) {
 }
 
 func (w *Worker) start(work context.Context, l repository.Lease) {
-	ctx, cancel := context.WithCancel(work)
+	ctx, cancel := context.WithCancelCause(work)
 	w.mu.Lock()
 	w.active[l.RunID] = activation{token: l.Token, cancel: cancel}
 	w.mu.Unlock()
 	w.Metrics.SlotsBusy.Inc()
 	w.wg.Go(func() {
 		defer func() {
-			cancel()
+			cancel(nil)
 			w.mu.Lock()
 			if w.active[l.RunID].token == l.Token {
 				delete(w.active, l.RunID)
@@ -194,7 +195,8 @@ func (w *Worker) Execute(ctx context.Context, l repository.Lease) durable.Outcom
 	w.Metrics.Replayed.Add(float64(out.Replayed))
 	span.SetAttributes(attribute.String("outcome", out.Kind.String()), attribute.Int("replayed", out.Replayed))
 	switch {
-	case errors.Is(err, repository.ErrFenced), errors.Is(out.Err, repository.ErrFenced):
+	case errors.Is(err, repository.ErrFenced), errors.Is(out.Err, repository.ErrFenced),
+		errors.Is(context.Cause(ctx), repository.ErrFenced):
 		log.Warn().Msg("another worker owns this run; result dropped")
 	case err != nil:
 		log.Error().Err(err).Msg("could not store the outcome; the lease will expire")
@@ -287,6 +289,7 @@ func (w *Worker) heartbeatLoop(ctx context.Context) {
 
 // Heartbeat extends all held leases and stops activations whose run now belongs to another worker.
 func (w *Worker) Heartbeat(ctx context.Context) error {
+	failpoint.Gate()
 	ctx, cancel := context.WithTimeout(ctx, w.cfg.Lease/2)
 	defer cancel()
 	now := w.Clock.Now()
@@ -310,7 +313,7 @@ func (w *Worker) Heartbeat(ctx context.Context) error {
 	defer w.mu.Unlock()
 	for i, id := range ids {
 		if a, ok := w.active[id]; ok && !owned[id] && a.token == tokens[i] {
-			a.cancel()
+			a.cancel(repository.ErrFenced)
 		}
 	}
 	return nil

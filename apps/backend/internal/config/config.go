@@ -210,7 +210,12 @@ func Load() (*Config, error) {
 		Prefix: envPrefix,
 		TransformFunc: func(key, value string) (string, any) {
 			key = strings.ToLower(strings.TrimPrefix(key, envPrefix))
-			return strings.ReplaceAll(key, "__", "."), value
+			key = strings.ReplaceAll(key, "__", ".")
+			switch key {
+			case "worker.versions", "server.cors_allowed_origins", "retention.redact_fields":
+				return key, strings.FieldsFunc(value, func(r rune) bool { return r == ',' || r == ' ' })
+			}
+			return key, value
 		},
 	})
 	if err := k.Load(provider, nil); err != nil {

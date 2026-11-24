@@ -24,7 +24,7 @@ func (e *Error) Error() string { return e.Code + ": " + e.Message }
 
 // Is matches errors by code.
 func (e *Error) Is(target error) bool {
-	t, ok := target.(*Error) //nolint:errorlint // compares the sentinel itself, not a chain
+	t, ok := target.(*Error)
 	return ok && t.Code == e.Code
 }
 

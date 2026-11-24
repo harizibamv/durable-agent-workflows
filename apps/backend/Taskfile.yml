@@ -1,0 +1,25 @@
+version: "3"
+tasks:
+  default: { cmds: [task --list], silent: true }
+  check:
+    desc: Format check, vet, lint, build, unit tests and vulnerability scan
+    deps: [fmt, vet, lint, build, test, vuln]
+  fmt: { cmds: ['test -z "$(gofmt -l .)"'] }
+  vet: { cmds: ["go vet -tags integration,failure ./..."] }
+  lint: { cmds: ["golangci-lint run ./..."] }
+  build: { cmds: ["go build ./..."] }
+  test: { desc: Unit tests, cmds: ["go test ./..."] }
+  vuln: { cmds: ["govulncheck ./..."] }
+  test:integration:
+    desc: Tests against real PostgreSQL and Redis (needs Docker)
+    cmds: ["go test -parallel 8 -tags integration ./tests/integration"]
+  test:race:
+    desc: Unit and integration tests with the race detector (needs Docker)
+    cmds: ["go test -race ./...", "go test -race -parallel 8 -tags integration ./tests/integration"]
+  test:failure:
+    desc: Kill and pause real workers, 1,000 schedules (needs Docker). KILL_SEEDS=60 is a quick version
+    cmds: ["go test -timeout 25m -v -tags failure ./tests/failure"]
+  migrate:
+    desc: Apply migrations to the Compose database
+    cmds: ["{{.COMPOSE}} run --rm migrate"]
+    vars: { COMPOSE: docker compose --project-directory ../.. }

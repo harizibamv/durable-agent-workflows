@@ -238,8 +238,8 @@ func TestAPIConcurrentRequestsDoNotShareData(t *testing.T) {
 		wg.Go(func() {
 			id := fmt.Sprintf("set_%d", i)
 			_, out := a.call(operator, "POST", "/api/v1/workflows", startBody(id))
-			if got := out["run"].(map[string]any)["workflow_id"]; got != id {
-				t.Errorf("started %s, got %v", id, got)
+			if run, _ := out["run"].(map[string]any); run["workflow_id"] != id {
+				t.Errorf("started %s, got %v", id, out)
 			}
 		})
 	}

@@ -48,7 +48,7 @@ func PoolConfig(cfg config.Database, user, password string, maxConns int32) (*pg
 	pc.MaxConnIdleTime = cfg.ConnMaxIdleTime
 	pc.PingTimeout = 2 * time.Second
 	pc.ConnConfig.ConnectTimeout = 5 * time.Second
-	pc.ConnConfig.Tracer = otelpgx.NewTracer(otelpgx.WithTrimSQLInSpanName())
+	pc.ConnConfig.Tracer = otelpgx.NewTracer()
 	pc.ConnConfig.RuntimeParams["application_name"] = user
 	pc.ConnConfig.RuntimeParams["statement_timeout"] = "30000"
 	pc.ConnConfig.RuntimeParams["idle_in_transaction_session_timeout"] = "30000"

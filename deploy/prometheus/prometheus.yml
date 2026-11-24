@@ -1,0 +1,6 @@
+global: { scrape_interval: 10s, evaluation_interval: 10s }
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: durable
+    static_configs:
+      - targets: ["api:9090", "worker-v1:9090", "worker-v2:9090", "scheduler:9090", "jobs:9090"]

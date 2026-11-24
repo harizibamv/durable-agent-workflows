@@ -1,0 +1,40 @@
+# Every alert has a section with the same name in docs/RUNBOOK.md.
+groups:
+  - name: durable
+    rules:
+      - alert: EffectEscalated
+        expr: max(durable_runs{status="escalated"}) > 0
+        annotations: { summary: "{{ $value }} runs wait for a person to say whether a payment happened" }
+      - alert: RunsBlocked
+        expr: max(durable_runs{status="blocked"}) > 0
+        annotations: { summary: "{{ $value }} runs are blocked by a code mismatch, a workflow bug or worker crashes" }
+      - alert: RunsWithoutWorkers
+        expr: max(durable_orphaned_runs) > 0
+        for: 2m
+        annotations: { summary: "{{ $value }} open runs need a workflow version that no live worker serves" }
+      - alert: PickupSlow
+        expr: max(durable_oldest_runnable_seconds) > 30
+        for: 2m
+        annotations: { summary: "The oldest due run has waited {{ $value }} seconds for a worker" }
+      - alert: StoreWritesSlow
+        expr: histogram_quantile(0.99, sum by (le) (rate(durable_store_write_seconds_bucket[5m]))) > 0.05
+        for: 10m
+        annotations: { summary: "Journal commits take {{ $value }} seconds at p99" }
+      - alert: LeasesExpiring
+        expr: sum(rate(durable_runs_reclaimed_total[5m])) * 60 > 5
+        for: 5m
+        annotations: { summary: "Workers lose {{ $value }} runs per minute" }
+      - alert: OutboxStuck
+        expr: max(durable_outbox_pending) > 1000
+        for: 5m
+        annotations: { summary: "{{ $value }} events are not relayed; approvers may not be notified" }
+      - alert: JobsFailing
+        expr: sum by (type) (increase(durable_job_failures_total[30m])) > 5
+        annotations: { summary: "Background job {{ $labels.type }} keeps failing" }
+      - alert: JournalPartitionMissing
+        expr: max(durable_journal_default_partition_rows) > 0
+        annotations: { summary: "{{ $value }} events are in the default partition" }
+      - alert: SchedulerDown
+        expr: absent(durable_oldest_runnable_seconds) or up{job="durable"} == 0
+        for: 2m
+        annotations: { summary: "{{ $labels.instance }} is not reporting" }

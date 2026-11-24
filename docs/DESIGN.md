@@ -185,12 +185,12 @@ sequenceDiagram
 func SettlementPayout(ctx *durable.Context, in SettlementInput) (PayoutResult, error) {
     inv, err := durable.Step(ctx, "parse_invoice", a.ParseInvoice, in)
     // ...
-    audit, err := durable.Step(ctx, "audit_invoice", a.AuditInvoice, inv, durable.WithLLMBudget())
+    audit, err := durable.Step(ctx, "audit_invoice", a.Audit, inv, durable.WithSchema(2))
     // ...
     ok, err := durable.WaitSignal[Approval](ctx, "finance.approved", 24*time.Hour)
     // ok.TimedOut selects the no-payout path
-    receipt, err := durable.SideEffect(ctx, "send_payout", a.BankPayout, payoutReq,
-        durable.WithCompensation(a.ReversePayout))
+    receipt, err := durable.SideEffect(ctx, "send_payout", a.Payouts, payoutReq)
+    durable.OnFailure(ctx, "reverse_payout", a.Reversals, reversalReq)
     // ...
 }
 ```
@@ -286,7 +286,8 @@ If the intent is older than the provider's documented key retention, the key is 
 lookup-only row applies.
 
 **Key scope is the workflow, not the run:** `{tenant}:{workflow_id}:{step name}:{occurrence}`. A fork that is
-allowed real side effects therefore reuses its parent's key, and the bank returns the original payout. Reusing a
+allowed real side effects therefore reuses its parent's key. Recording the intent also looks for an earlier attempt with
+that key in any other run, and the engine then asks the bank first, so this holds even after the bank forgot the key. Reusing a
 key with a different payload escalates.
 
 The guarantee covers one workflow step. A second workflow for the same settlement is prevented separately:
@@ -294,7 +295,7 @@ The guarantee covers one workflow step. A second workflow for the same settlemen
 
 ### 4.7 Compensation and cancellation
 
-`WithCompensation` registers an undo action once its effect succeeds. If the workflow later fails or is
+`OnFailure` registers an undo action, normally right after its effect succeeded. If the workflow later fails or is
 cancelled, undo actions run in reverse order. Each is a side effect with its own key and the same protocol. A
 failed undo escalates.
 
@@ -305,8 +306,7 @@ Cancellation takes effect at the next durable call. An in-flight bank call is re
 
 ### 4.8 Snapshots: what they do and do not do
 
-A snapshot is one compressed row holding the results of all commands so far. It is written every 50 commands and
-whenever a run suspends with at least 20 new commands. Recovery reads the snapshot and then only later events.
+A snapshot is one compressed row holding the results of all commands so far. It is written every 50 commands. Recovery reads the snapshot and then only later events.
 
 **It does not skip workflow code.** Go cannot serialise a running function, so the function still runs from the
 top against recorded results. Snapshots reduce rows read, not commands replayed. I expect little gain at 10
@@ -322,7 +322,7 @@ events and more at 1,000. The payout workflow is too short to need one. The benc
 - Stored results carry a schema version, and registered upcasters convert old JSON on load.
 - An alert fires if open runs are pinned to a version no live worker serves.
 
-A fork copies history up to a chosen command into a new run, with `parent_run_id` and `forked_from_seq`. It may
+A fork copies history up to a chosen command into a new run, with `parent_run_id` and `forked_from_command`. It may
 select another code version. Forks are sandboxed: `SideEffect` calls a simulator, and a database trigger rejects
 live effects for sandboxed runs. Allowing real effects needs the `admin` role and is recorded. Ordinary steps,
 including LLM calls, do run again in a fork.
@@ -350,12 +350,10 @@ All IDs are UUIDv7, all times are `timestamptz` in UTC, and money is `bigint` pa
 | `workflows` | `(tenant_id, workflow_id)` | Business identity, input hash, current run |
 | `runs` | `id` | Status, `code_version`, `fencing_token`, lease, `available_at`, `last_seq`, parent link, effect mode, LLM budget |
 | `journal` | `(run_id, seq)` | Append-only events: type, command number, name, input hash, payload or reference, token |
-| `snapshots` | `(run_id, upto_seq)` | Folded command results |
-| `waits` | `(run_id, command_no)` | Signal name, state, winner |
+| `snapshots` | `run_id` | Folded command results |
+| `waits` | `(run_id, command_no)` | Signals and timers: signal name, `fire_at`, state (which shows the winner) |
 | `signals` | `(run_id, signal_id)` | Payload, sender, state |
-| `timers` | `(run_id, command_no)` | `fire_at`, state |
-| `effects` | `(run_id, command_no)` | Key, payload hash, state, attempts, receipt, mode |
-| `artifacts` | `(tenant_id, sha256)` | Object key, size, content type |
+| `effects` | `(run_id, command_no)` | Key, payload hash, state, attempts, mode (the receipt is in the journal) |
 | `workflow_versions` | `(name, version)` | `active`, `draining` or `retired` |
 | `workers` | `id` | Last heartbeat and versions served |
 | `outbox` | `id` | Events waiting for the relay |
@@ -366,11 +364,12 @@ Run statuses: `runnable`, `running`, `waiting`, `escalated`, `blocked`, `complet
 
 | Index | Serves |
 |---|---|
-| `runs (workflow_name, code_version, available_at) WHERE status = 'runnable'` | Claiming |
+| `runs (queue, workflow_name, code_version, available_at) WHERE status = 'runnable'` | Claiming |
 | `runs (lease_expires_at) WHERE status = 'running'` | Reclaiming expired leases |
 | `runs (tenant_id, id DESC)` and `(tenant_id, status, id DESC)` | Keyset lists |
-| `timers (fire_at) WHERE state = 'pending'` | Timer polling |
+| `waits (fire_at) WHERE state = 'open'` | Timer polling |
 | `effects (updated_at) WHERE state IN ('unknown','escalated')` | Reconciliation and alerts |
+| `effects (tenant_id, idem_key)` | Finding an earlier attempt by another run of the workflow |
 | `outbox (id) WHERE sent_at IS NULL` | Relay |
 
 **Partitioning.** `journal` is range-partitioned weekly on `run_id`. UUIDv7 values are time-ordered, so this gives
@@ -383,20 +382,21 @@ created four weeks ahead. Other tables are small enough for batched deletes.
 
 | Data | Hot | Then |
 |---|---|---|
-| Journal and closed runs | 90 days after closing | Archive to object storage, verify the hash, then drop the partition |
+| Journal of closed runs | 90 days after closing | Archive to object storage, verify the hash, then drop the partition |
 | A partition with any open run | Kept | Reported by a metric |
-| Snapshots, waits, timers | Until the run closes, plus 7 days | Deleted |
-| Effects and `workflows` | 400 days | Deleted; keys and hashes stay in the archive |
+| Snapshots and waits | Until the run closes, plus 7 days | Deleted |
+| `runs`, `signals`, `effects` and `workflows` | 400 days | Deleted; keys and hashes stay in the archive |
 | Sent outbox rows | 7 days | Deleted |
 
 Retention periods are my assumptions and are configurable. Legal retention for payment records needs a real
 compliance answer.
 
 **Payloads.** Up to 8 KB is stored inline. Up to 5 MB goes to object storage under its SHA-256, uploaded before
-the commit that refers to it. Larger payloads are rejected. Unreferenced objects are removed after 7 days.
+the commit that refers to it. Larger payloads are rejected. Objects are stored
+under `payloads/{tenant}/{run}/{sha}.json`. Removing old objects is left to a bucket lifecycle rule (not included).
 
-**Tenant isolation.** API and worker transactions set `app.tenant_id` and use a role subject to forced row-level
-security. Claiming, timers, the outbox and retention must cross tenants, so they use a separate role with its own
+**Tenant isolation.** API and worker transactions set `app.tenant_id` and use a role subject to row-level
+security (enabled, not forced: the role does not own the tables). Claiming, timers, the outbox and retention must cross tenants, so they use a separate role with its own
 small pool. After a claim, all work on the run uses the tenant-scoped role.
 
 ---
@@ -429,8 +429,8 @@ deadline.
 
 ### 6.2 Outbox events
 
-Envelope: `event_id`, `type`, `version`, `tenant_id`, `run_id`, `occurred_at`, `data`. Types:
-`approval.requested.v1`, `run.completed.v1`, `run.failed.v1`, `run.escalated.v1`. Delivery is at least once and
+Envelope: `event_id`, `type` (which ends in its version), `tenant_id`, `run_id`, `occurred_at`, `data`. Types:
+`signal.requested.v1`, `run.completed.v1`, `run.failed.v1`, `run.cancelled.v1`, `run.escalated.v1`. Delivery is at least once and
 consumers deduplicate on `event_id`, which is also the Asynq task ID. Sandboxed forks emit none.
 
 ### 6.3 Interfaces with local fakes

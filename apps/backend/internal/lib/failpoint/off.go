@@ -8,3 +8,6 @@ const Enabled = false
 
 // Hit does nothing in normal builds.
 func Hit(string) {}
+
+// Gate does nothing in normal builds.
+func Gate() {}

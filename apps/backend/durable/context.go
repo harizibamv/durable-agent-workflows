@@ -64,7 +64,7 @@ func (c *Context) begin(kind Kind, name string, input any) (Command, *Recorded, 
 			return cmd, nil, false
 		}
 		if rec.Command != cmd {
-			c.mismatch(rec.Command.String(), cmd.String())
+			c.mismatch(rec.String(), cmd.String())
 		}
 		c.pos++
 		c.replayed++

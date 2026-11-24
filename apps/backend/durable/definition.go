@@ -162,7 +162,7 @@ func (c *Context) execute() Outcome {
 		c.compensate()
 	}
 	if c.pos < len(c.state.History) {
-		c.mismatch(c.state.History[c.pos].Command.String(), "end of workflow")
+		c.mismatch(c.state.History[c.pos].String(), "end of workflow")
 	}
 	if c.state.Open != nil && c.state.Open.No > c.pos {
 		c.mismatch(c.state.Open.String(), "end of workflow")

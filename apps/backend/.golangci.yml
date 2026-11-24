@@ -1,0 +1,50 @@
+version: "2"
+run:
+  timeout: 5m
+  build-tags: [integration, failure]
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errcheck
+    - errorlint
+    - forbidigo
+    - forcetypeassert
+    - gochecknoglobals
+    - gosec
+    - govet
+    - ineffassign
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - rowserrcheck
+    - sqlclosecheck
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+  settings:
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^time\.(Now|Since|Until|Sleep|After|Tick|NewTimer|NewTicker)$
+          msg: workflow code must use durable.Now and durable.Sleep, or replay will differ
+        - pattern: ^(rand|uuid)\..*
+          msg: workflow code must use durable.NewID or a Step, or replay will differ
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    staticcheck:
+      checks: [all, -ST1000, -ST1003, -ST1020, -ST1021, -ST1022]
+  exclusions:
+    presets: [std-error-handling]
+    rules:
+      - path-except: internal/workflows/
+        linters: [forbidigo]
+      - path: (_test\.go|internal/testing/)
+        linters: [errcheck, forcetypeassert, gochecknoglobals, gosec, unparam, noctx, bodyclose]
+formatters:
+  enable: [gofmt]
