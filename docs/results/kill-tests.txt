@@ -1,0 +1,28 @@
+1000 schedules, 1795 kills, 0 duplicate or missing payouts, 0 unplanned restarts, 4m31s
+(log line cut off by the kill)  2
+kill after-call:accounting       81
+kill after-call:accounting-lookup 18
+kill after-call:bank             66
+kill after-call:bank-lookup      18
+kill after-call:ocr              34
+kill after-write:commit_effect   128
+kill after-write:commit_step     87
+kill after-write:effect_intent   133
+kill after-write:finish          61
+kill after-write:llm_reserve     54
+kill after-write:wait            50
+kill before-call:accounting      57
+kill before-call:accounting-lookup 21
+kill before-call:bank            63
+kill before-call:bank-lookup     18
+kill before-call:ocr             38
+kill before-write:commit_effect  174
+kill before-write:commit_step    82
+kill before-write:effect_intent  153
+kill before-write:finish         65
+kill before-write:llm_reserve    51
+kill before-write:wait           49
+--- PASS: TestR1_R2_RandomKills (308.59s)
+--- PASS: TestR3_WorkerPausedPastItsLease (11.84s)
+PASS
+ok  	durable-agent-workflows/apps/backend/tests/failure	340.426s

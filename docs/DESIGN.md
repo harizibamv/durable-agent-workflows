@@ -264,10 +264,10 @@ stateDiagram-v2
     Pending --> Unknown: timeout, crash, unclear reply
     Unknown --> Succeeded: lookup finds it
     Unknown --> Pending: not found, and the provider honours keys
-    Unknown --> Unknown: lookup failed, durable backoff
+    Unknown --> Unknown: lookup failed
     Unknown --> Escalated: retries exhausted or unsafe to retry
-    Escalated --> Succeeded: human confirms
-    Escalated --> Pending: human confirms it never ran
+    Escalated --> Succeeded: a person confirms
+    Escalated --> Pending: it never ran
 ```
 
 What happens after an unknown outcome depends on what the provider declares:
