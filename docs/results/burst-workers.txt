@@ -1,0 +1,14 @@
+2
+[2 workers] approved 6000 payouts in 22.532s
+[2 workers] completed 6000 of 6000 in 52.215s (115/s)
+[2 workers] wake delay (signal to claim)       n=6000    p50=19.20629s p95=27.59316s p99=28.32561s max=28.621963s
+[2 workers] store write, all operations        n=15250   p50=~68.0ms   p95=~221.7ms  p99=~248.3ms
+142.10% distributed-vector-search-node3-1
+44.47% distributed-vector-search-node2-1
+1
+[1 workers] approved 6000 payouts in 15.271s
+[1 workers] completed 6000 of 6000 in 1m2.264s (96/s)
+[1 workers] wake delay (signal to claim)       n=6000    p50=24.21087s p95=42.87702s p99=45.14996s max=45.733665s
+[1 workers] store write, all operations        n=30000   p50=~36.6ms   p95=~141.2ms  p99=~235.0ms
+30.41% distributed-vector-search-node3-1
+29.91% distributed-vector-search-node1-1

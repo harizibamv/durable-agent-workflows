@@ -44,7 +44,7 @@ func (t *test) starts(ctx context.Context, api string, rate int, duration time.D
 
 	total := int(duration.Seconds()) * rate
 	latency := make([]time.Duration, total)
-	failures := map[string]int{}
+	failures, failed := map[string]int{}, 0
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	began := time.Now()
@@ -63,6 +63,7 @@ func (t *test) starts(ctx context.Context, api string, rate int, duration time.D
 			if err != nil {
 				mu.Lock()
 				failures[err.Error()]++
+				failed++
 				mu.Unlock()
 			}
 		})
@@ -72,11 +73,11 @@ func (t *test) starts(ctx context.Context, api string, rate int, duration time.D
 
 	const query = `SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = 'waiting'`
 	waiting := 0
-	for deadline := time.Now().Add(5 * time.Minute); waiting < total-len(failures) && time.Now().Before(deadline); {
+	for deadline := time.Now().Add(5 * time.Minute); waiting < total-failed && time.Now().Before(deadline); {
 		if err := t.DB.System.QueryRow(ctx, query, tenant, batch+"-%").Scan(&waiting); err != nil {
 			return err
 		}
-		if waiting < total {
+		if waiting < total-failed {
 			time.Sleep(time.Second)
 		}
 	}

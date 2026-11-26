@@ -58,8 +58,9 @@ services:
     restart: unless-stopped
     logging: *logging
     environment: { POSTGRES_DB: durable, POSTGRES_PASSWORD: "${DB_ADMIN_PASSWORD:-local-admin-password}" }
+    # Pools: api 25, each worker 25, scheduler 10, jobs 10, load test 37. Keep the sum below max_connections - 3.
     command:
-      [postgres, -c, shared_buffers=384MB, -c, max_connections=120, -c, max_wal_size=4GB, -c, checkpoint_timeout=15min,
+      [postgres, -c, shared_buffers=384MB, -c, max_connections=200, -c, max_wal_size=4GB, -c, checkpoint_timeout=15min,
        -c, autovacuum_vacuum_scale_factor=0.05, -c, autovacuum_naptime=15s]
     ports: ["127.0.0.1:18100:5432"]
     volumes: [postgres:/var/lib/postgresql]
@@ -135,11 +136,13 @@ services:
   scheduler:
     <<: *app
     command: [scheduler]
+    environment: { <<: *env, DURABLE_DATABASE__MAX_OPEN_CONNS: "5" }
     healthcheck: *worker-health
 
   jobs:
     <<: *app
     command: [jobs]
+    environment: { <<: *env, DURABLE_DATABASE__MAX_OPEN_CONNS: "5" }
     stop_grace_period: 40s
     healthcheck: *worker-health
 

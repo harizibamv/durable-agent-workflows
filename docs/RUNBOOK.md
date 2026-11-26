@@ -56,7 +56,8 @@ draining with 0 open runs.
 
 **Meaning:** due runs wait for a free worker. A large approval burst causes this and it clears by itself.
 
-1. `durable_worker_slots_busy` near the limit: add workers. Each needs up to 25 database connections.
+1. `durable_worker_slots_busy` near the limit: add workers. Each needs up to 25 database connections, so check the sum
+   of all pools against `max_connections` first (the comment in `compose.yaml` shows the budget).
 2. Slots free but pickup slow: look at the database (`StoreWritesSlow`) and at worker logs for `claim failed`.
 3. No workers at all: see `RunsWithoutWorkers`.
 

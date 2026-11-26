@@ -3,10 +3,9 @@
 A durable workflow engine in Go. First use case: restaurant settlement payouts.
 `PROMPT.md` is the brief, `docs/DESIGN.md` the design, `docs/PROGRESS.md` the current state.
 
-**Status:** the design is approved and building is under way. See `docs/PROGRESS.md` for what is missing. The commands below are
-still planned: use the `go test` commands in `docs/PROGRESS.md`.
+**Status:** all milestones are built. `docs/PROGRESS.md` lists what is not verified, `docs/RESULTS.md` the measurements.
 
-## Commands (planned, run from `apps/backend`)
+## Commands (run from `apps/backend`)
 
 | Command | Purpose |
 |---|---|
@@ -15,9 +14,11 @@ still planned: use the `go test` commands in `docs/PROGRESS.md`.
 | `task test:race` | Race detector |
 | `task test:failure` | Kill tests and other failure tests |
 | `task migrate` | Apply migrations |
-| `docker compose up` | Full stack, from the repository root |
+| `docker compose up -d --wait` | Full stack, from the repository root |
+| `bash scripts/demo.sh` | End-to-end demo, from the repository root |
+| `bash scripts/loadtest.sh starts\|waiting\|recovery` | Load tests. Deletes the local Compose data first |
 
-Run independent checks in parallel.
+Run independent checks in parallel, but give load and failure tests the machine to themselves.
 
 ## Layout
 

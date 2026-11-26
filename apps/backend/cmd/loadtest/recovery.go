@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/rs/zerolog"
+	"golang.org/x/sync/errgroup"
 
 	"durable-agent-workflows/apps/backend/durable"
 	"durable-agent-workflows/apps/backend/internal/engine"
@@ -79,14 +80,26 @@ func (t *test) recoveryCell(ctx context.Context, name string, steps, every, runs
 		out := w.Execute(ctx, leases[0])
 		return out, time.Since(start), nil
 	}
+	// Only the resuming below is measured, so the histories may be written in parallel.
+	const parallel = 16
+	prepare, pctx := errgroup.WithContext(ctx)
+	prepare.SetLimit(parallel)
 	for range ids {
-		out, _, err := next()
-		if err != nil {
-			return err
-		}
-		if out.Kind != durable.Suspended {
-			return fmt.Errorf("prepare: %v %w", out.Kind, out.Err)
-		}
+		prepare.Go(func() error {
+			leases, err := w.Claim(pctx, 1)
+			if err != nil {
+				return err
+			}
+			for _, l := range leases {
+				if out := w.Execute(pctx, l); out.Kind != durable.Suspended {
+					return fmt.Errorf("prepare: %v %w", out.Kind, out.Err)
+				}
+			}
+			return nil
+		})
+	}
+	if err := prepare.Wait(); err != nil {
+		return err
 	}
 	for _, r := range ids {
 		if _, err := t.Repo.Signal(ctx, repository.SignalParams{Tenant: tenant, Sender: "x", Name: "go", SignalID: "s", RunID: r.ID,

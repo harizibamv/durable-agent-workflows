@@ -1,0 +1,12 @@
+2026-12-29T03:38:24Z
+probe, engine idle             n=2393 p50=3.6ms p95=28.5ms p99=72.3ms max=550.4ms
+2026-12-29T03:40:42Z  loadtest starts -duration 2m15s
+started 6750 in 2m15.018s (50.0/s), failures map[], reached the approval wait: 6750 after 3m33s
+POST /workflows                    n=6750    p50=90.23ms   p95=375.22ms  p99=764.84ms  max=1.971841s
+store write commit_step            n=13500   p50=~153.9ms  p95=~435.1ms  p99=~750.0ms
+store write llm_reserve            n=6750    p50=~164.8ms  p95=~453.0ms  p99=~800.4ms
+store write wait                   n=6750    p50=~201.4ms  p95=~525.7ms  p99=~946.3ms
+store write, all operations        n=27000   p50=~168.6ms  p95=~466.2ms  p99=~850.9ms
+start to approval wait             n=6750    p50=26.23967s p95=1m13.15388s p99=1m16.57519s max=1m16.84159s
+pickup of a new run                n=6750    p50=25.67364s p95=1m11.45298s p99=1m16.06963s max=1m16.253008s
+probe, engine at 50 starts/s   n=2472 p50=9.9ms p95=55.8ms p99=97.9ms max=161.8ms

@@ -8,8 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sync"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -23,11 +21,7 @@ import (
 	"durable-agent-workflows/apps/backend/internal/repository"
 )
 
-const (
-	openCountTTL     = 10 * time.Second
-	maxSignalPayload = 8 << 10
-	maxTenantsCached = 10_000
-)
+const maxSignalPayload = 8 << 10
 
 // SignalRule says who may send a signal.
 type SignalRule struct {
@@ -44,18 +38,12 @@ type WorkflowService struct {
 	cfg      *config.Config
 	registry *durable.Registry
 	rules    map[string]SignalRule
-
-	mu   sync.Mutex
-	open map[string]openCount
-}
-
-type openCount struct {
-	n  int
-	at time.Time
+	open     *openRuns
 }
 
 func NewWorkflowService(d engine.Deps, cfg *config.Config, registry *durable.Registry, rules map[string]SignalRule) *WorkflowService {
-	return &WorkflowService{Deps: d, cfg: cfg, registry: registry, rules: rules, open: map[string]openCount{}}
+	return &WorkflowService{Deps: d, cfg: cfg, registry: registry, rules: rules,
+		open: &openRuns{count: d.Repo.CountOpen, tenants: map[string]*openCount{}}}
 }
 
 // StartInput is a request to start a workflow.
@@ -115,25 +103,11 @@ func canonicalJSON(raw json.RawMessage) (json.RawMessage, error) {
 }
 
 func (s *WorkflowService) checkOpenRuns(ctx context.Context, tenant string) error {
-	now := s.Clock.Now()
-	s.mu.Lock()
-	c, ok := s.open[tenant]
-	s.mu.Unlock()
-	if !ok || now.Sub(c.at) > openCountTTL {
-		n, err := s.Repo.CountOpen(ctx, tenant)
-		if err != nil {
-			return err
-		}
-		c = openCount{n: n, at: now}
+	n, err := s.open.add(ctx, tenant, s.Clock.Now())
+	if err != nil {
+		return err
 	}
-	c.n++
-	s.mu.Lock()
-	if len(s.open) >= maxTenantsCached {
-		clear(s.open)
-	}
-	s.open[tenant] = c
-	s.mu.Unlock()
-	if c.n > s.cfg.Server.MaxOpenRuns {
+	if n > s.cfg.Server.MaxOpenRuns {
 		return errs.NewTooManyRequestsError("This tenant has too many open runs")
 	}
 	return nil

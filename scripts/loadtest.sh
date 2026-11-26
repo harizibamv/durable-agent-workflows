@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 mem() { docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' | grep '^durable-agent-workflows' | sort; }
 
-docker compose --profile loadtest build -q
+docker compose --profile loadtest build -q 2>/dev/null
 docker compose --profile demo --profile loadtest down -v --remove-orphans >/dev/null 2>&1
 docker compose up -d --wait >/dev/null 2>&1
 echo "commit $(git rev-parse --short HEAD), $(docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes for Docker {{.ServerVersion}}')"

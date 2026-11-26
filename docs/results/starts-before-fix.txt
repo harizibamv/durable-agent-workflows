@@ -1,0 +1,109 @@
+commit 45cc0f5, 16 CPUs, 7899836416 bytes for Docker 26.1.1
+other running containers: 27
+2026-12-29T03:24:19Z  loadtest starts
+--- containers at 03:25:19
+durable-agent-workflows-api-1 20.67% 22.56MiB / 256MiB
+durable-agent-workflows-fakes-1 3.02% 16.29MiB / 128MiB
+durable-agent-workflows-jobs-1 4.15% 19.53MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 6.49% 19.62MiB / 256MiB
+durable-agent-workflows-postgres-1 45.47% 281.4MiB / 1.5GiB
+durable-agent-workflows-redis-1 3.51% 12.39MiB / 128MiB
+durable-agent-workflows-s3-1 0.05% 14.96MiB / 128MiB
+durable-agent-workflows-scheduler-1 2.55% 12.36MiB / 128MiB
+durable-agent-workflows-worker-v1-1 33.95% 19.14MiB / 256MiB
+durable-agent-workflows-worker-v2-1 4.08% 10.7MiB / 256MiB
+--- containers at 03:26:27
+durable-agent-workflows-api-1 13.24% 24.71MiB / 256MiB
+durable-agent-workflows-fakes-1 3.07% 20.66MiB / 128MiB
+durable-agent-workflows-jobs-1 3.81% 23.89MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 5.44% 20.41MiB / 256MiB
+durable-agent-workflows-postgres-1 66.54% 292MiB / 1.5GiB
+durable-agent-workflows-redis-1 3.03% 14.83MiB / 128MiB
+durable-agent-workflows-s3-1 0.06% 15.2MiB / 128MiB
+durable-agent-workflows-scheduler-1 2.07% 12.3MiB / 128MiB
+durable-agent-workflows-worker-v1-1 32.41% 23.82MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.08% 11.3MiB / 256MiB
+--- containers at 03:27:38
+durable-agent-workflows-api-1 26.75% 23.79MiB / 256MiB
+durable-agent-workflows-fakes-1 7.12% 24.79MiB / 128MiB
+durable-agent-workflows-jobs-1 9.70% 24.64MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 12.11% 17.57MiB / 256MiB
+durable-agent-workflows-postgres-1 219.13% 322.1MiB / 1.5GiB
+durable-agent-workflows-redis-1 8.91% 14.8MiB / 128MiB
+durable-agent-workflows-s3-1 0.10% 15.19MiB / 128MiB
+durable-agent-workflows-scheduler-1 2.88% 12.8MiB / 128MiB
+durable-agent-workflows-worker-v1-1 65.78% 27.4MiB / 256MiB
+durable-agent-workflows-worker-v2-1 1.69% 10.36MiB / 256MiB
+--- containers at 03:28:50
+durable-agent-workflows-api-1 15.15% 23.8MiB / 256MiB
+durable-agent-workflows-fakes-1 3.36% 27.11MiB / 128MiB
+durable-agent-workflows-jobs-1 3.99% 24.03MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 6.01% 16.63MiB / 256MiB
+durable-agent-workflows-postgres-1 52.09% 319.1MiB / 1.5GiB
+durable-agent-workflows-redis-1 4.27% 14.73MiB / 128MiB
+durable-agent-workflows-s3-1 0.10% 14.68MiB / 128MiB
+durable-agent-workflows-scheduler-1 2.81% 12.85MiB / 128MiB
+durable-agent-workflows-worker-v1-1 40.48% 24.9MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.07% 10.36MiB / 256MiB
+--- containers at 03:29:58
+durable-agent-workflows-api-1 12.48% 23.76MiB / 256MiB
+durable-agent-workflows-fakes-1 1.13% 29.85MiB / 128MiB
+durable-agent-workflows-jobs-1 0.00% 24.99MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 4.43% 16.46MiB / 256MiB
+durable-agent-workflows-postgres-1 47.00% 327.4MiB / 1.5GiB
+durable-agent-workflows-redis-1 2.10% 19.17MiB / 128MiB
+durable-agent-workflows-s3-1 0.06% 14.7MiB / 128MiB
+durable-agent-workflows-scheduler-1 1.82% 13.24MiB / 128MiB
+durable-agent-workflows-worker-v1-1 26.86% 25.61MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.10% 11.37MiB / 256MiB
+--- containers at 03:31:04
+durable-agent-workflows-api-1 13.63% 23.52MiB / 256MiB
+durable-agent-workflows-fakes-1 3.55% 31.88MiB / 128MiB
+durable-agent-workflows-jobs-1 0.08% 24.57MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 5.06% 16.52MiB / 256MiB
+durable-agent-workflows-postgres-1 39.69% 341.4MiB / 1.5GiB
+durable-agent-workflows-redis-1 4.58% 19.33MiB / 128MiB
+durable-agent-workflows-s3-1 0.53% 14.71MiB / 128MiB
+durable-agent-workflows-scheduler-1 2.13% 13.84MiB / 128MiB
+durable-agent-workflows-worker-v1-1 28.28% 25.01MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.08% 11.63MiB / 256MiB
+--- containers at 03:32:11
+durable-agent-workflows-api-1 13.26% 24.94MiB / 256MiB
+durable-agent-workflows-fakes-1 2.76% 33.98MiB / 128MiB
+durable-agent-workflows-jobs-1 4.95% 24.96MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 5.28% 15.59MiB / 256MiB
+durable-agent-workflows-postgres-1 39.24% 353.7MiB / 1.5GiB
+durable-agent-workflows-redis-1 3.31% 28.09MiB / 128MiB
+durable-agent-workflows-s3-1 0.08% 20.02MiB / 128MiB
+durable-agent-workflows-scheduler-1 4.26% 12.85MiB / 128MiB
+durable-agent-workflows-worker-v1-1 32.83% 26.36MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.09% 11.65MiB / 256MiB
+--- containers at 03:33:17
+durable-agent-workflows-api-1 21.28% 24.05MiB / 256MiB
+durable-agent-workflows-fakes-1 5.68% 36.58MiB / 128MiB
+durable-agent-workflows-jobs-1 5.04% 22.78MiB / 128MiB
+durable-agent-workflows-loadtest-run-1c2674b00492 7.74% 15.74MiB / 256MiB
+durable-agent-workflows-postgres-1 114.46% 382.6MiB / 1.5GiB
+durable-agent-workflows-redis-1 7.32% 29.02MiB / 128MiB
+durable-agent-workflows-s3-1 0.07% 25.91MiB / 128MiB
+durable-agent-workflows-scheduler-1 3.30% 13.23MiB / 128MiB
+durable-agent-workflows-worker-v1-1 51.34% 27.79MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.18% 10.68MiB / 256MiB
+started 30000 in 9m59.987s (50.0/s), failures map[], reached the approval wait: 30000 after 10m1s
+POST /workflows                    n=30000   p50=8.16ms    p95=81.45ms   p99=707.39ms  max=2.957577s
+store write commit_step            n=60000   p50=~7.4ms    p95=~34.2ms   p99=~170.5ms
+store write llm_reserve            n=30000   p50=~7.2ms    p95=~34.0ms   p99=~173.0ms
+store write wait                   n=30000   p50=~8.7ms    p95=~43.6ms   p99=~219.9ms
+store write, all operations        n=120000  p50=~7.7ms    p95=~36.0ms   p99=~185.5ms
+start to approval wait             n=30000   p50=97.36ms   p95=535.12ms  p99=2.44832s  max=3.51352s
+pickup of a new run                n=30000   p50=64.43ms   p95=353.9ms   p99=1.98907s  max=3.156252s
+--- containers at the end
+durable-agent-workflows-api-1 0.05% 23.77MiB / 256MiB
+durable-agent-workflows-fakes-1 0.00% 38.88MiB / 128MiB
+durable-agent-workflows-jobs-1 2.81% 22.45MiB / 128MiB
+durable-agent-workflows-postgres-1 0.93% 357.9MiB / 1.5GiB
+durable-agent-workflows-redis-1 0.23% 26.63MiB / 128MiB
+durable-agent-workflows-s3-1 0.07% 46.36MiB / 128MiB
+durable-agent-workflows-scheduler-1 3.29% 13.17MiB / 128MiB
+durable-agent-workflows-worker-v1-1 3.51% 25.54MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.12% 10.71MiB / 256MiB
