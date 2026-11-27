@@ -76,7 +76,15 @@ More detail, including alternatives and the comparison with Temporal, is in [doc
 
 ## Evidence
 
-<!-- RESULTS -->
+Measured on a busy laptop; conditions and raw output are in [docs/RESULTS.md](docs/RESULTS.md).
+
+| Test | Result |
+|---|---|
+| 1,000 random schedules, 1,795 worker kills | 0 duplicate and 0 missing payouts |
+| 50 starts/s for 10 minutes | 30,000 of 30,000; step commit p99 ~31 ms; pickup p99 354 ms |
+| 250,000 waiting payouts | 661 MB of database; workers use 11 to 23 MB of memory each |
+| 10,000 of them approved at once | All completed in 47 s; pickup p99 31.9 s, **far from the 2 s target**, limited by the database |
+| Resuming after 1,000 recorded steps | p50 18 ms |
 
 ## Development
 

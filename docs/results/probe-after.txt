@@ -1,0 +1,2 @@
+2026-12-29T06:11:27Z
+probe, engine idle             n=2395 p50=3.1ms p95=6.8ms p99=41.2ms max=338.9ms

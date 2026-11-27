@@ -1,47 +1,36 @@
-commit 45cc0f5, 16 CPUs, 7899836416 bytes for Docker 26.1.1
-other running containers: 33
-2026-12-29T03:54:01Z  loadtest waiting
+commit f55eca3, 16 CPUs, 7899836416 bytes for Docker 26.1.1
+other running containers: 23
+2026-12-29T06:14:23Z  loadtest waiting
 database before: 8 MB (runs 0 MB, journal 0 MB, waits 0 MB), 1 payouts waiting
---- containers at 03:55:17
-durable-agent-workflows-api-1 0.00% 10.48MiB / 256MiB
-durable-agent-workflows-fakes-1 0.00% 22.98MiB / 128MiB
-durable-agent-workflows-jobs-1 0.22% 12.17MiB / 128MiB
-durable-agent-workflows-loadtest-run-7535aeeeaa12 0.18% 28.42MiB / 256MiB
-durable-agent-workflows-postgres-1 165.55% 537MiB / 1.5GiB
-durable-agent-workflows-redis-1 0.38% 18.09MiB / 128MiB
-durable-agent-workflows-s3-1 0.08% 28.34MiB / 128MiB
-durable-agent-workflows-scheduler-1 1.39% 19.18MiB / 128MiB
-durable-agent-workflows-worker-v1-1 0.23% 11.91MiB / 256MiB
-durable-agent-workflows-worker-v2-1 3.67% 12.57MiB / 256MiB
-copied 250000 waiting payouts in 1m36s
+copied 250000 waiting payouts in 41s
 database after: 661 MB (runs 184 MB, journal 367 MB, waits 46 MB), 250000 payouts waiting
-approved 10000 payouts in 43.404s
-signal commit                      n=10000   p50=105.92ms  p95=323.51ms  p99=666.45ms  max=1.413218s
---- containers at 03:57:09
-durable-agent-workflows-api-1 0.00% 9.695MiB / 256MiB
-durable-agent-workflows-fakes-1 14.92% 30.09MiB / 128MiB
-durable-agent-workflows-jobs-1 20.71% 23.55MiB / 128MiB
-durable-agent-workflows-loadtest-run-7535aeeeaa12 23.86% 58.75MiB / 256MiB
-durable-agent-workflows-postgres-1 429.41% 785.6MiB / 1.5GiB
-durable-agent-workflows-redis-1 5.10% 21.45MiB / 128MiB
-durable-agent-workflows-s3-1 0.10% 31.45MiB / 128MiB
-durable-agent-workflows-scheduler-1 8.15% 18.28MiB / 128MiB
-durable-agent-workflows-worker-v1-1 73.91% 36.81MiB / 256MiB
-durable-agent-workflows-worker-v2-1 0.15% 10.97MiB / 256MiB
-completed 10000 of 10000 in 2m36.074s (64/s)
-wake delay (signal to claim)       n=10000   p50=1m12.29544s p95=1m49.23353s p99=1m49.75595s max=1m50.129569s
-store write commit_effect          n=20000   p50=~42.2ms   p95=~221.5ms  p99=~499.3ms
-store write effect_intent          n=20000   p50=~44.5ms   p95=~229.5ms  p99=~710.4ms
-store write finish                 n=10000   p50=~36.8ms   p95=~212.9ms  p99=~457.7ms
-store write, all operations        n=50000   p50=~42.0ms   p95=~223.5ms  p99=~563.9ms
-database at the end: 706 MB (runs 196 MB, journal 385 MB, waits 48 MB), 240000 payouts waiting
+approved 10000 payouts in 14.769s
+signal commit                      n=10000   p50=38.91ms   p95=99.94ms   p99=166ms     max=325.165ms
+--- containers at 06:15:25
+durable-agent-workflows-api-1 0.00% 9.918MiB / 256MiB
+durable-agent-workflows-fakes-1 36.05% 24.25MiB / 128MiB
+durable-agent-workflows-jobs-1 31.02% 19.13MiB / 128MiB
+durable-agent-workflows-loadtest-run-ff52e3b1fefb 16.28% 27.56MiB / 256MiB
+durable-agent-workflows-postgres-1 448.06% 989.1MiB / 1.5GiB
+durable-agent-workflows-redis-1 17.63% 8.605MiB / 128MiB
+durable-agent-workflows-s3-1 0.13% 15.75MiB / 128MiB
+durable-agent-workflows-scheduler-1 11.75% 18.71MiB / 128MiB
+durable-agent-workflows-worker-v1-1 265.31% 23.3MiB / 256MiB
+durable-agent-workflows-worker-v2-1 2.53% 10.98MiB / 256MiB
+completed 10000 of 10000 in 47.403s (211/s)
+wake delay (signal to claim)       n=10000   p50=21.06287s p95=31.42925s p99=31.88873s max=31.937817s
+store write commit_effect          n=20000   p50=~16.1ms   p95=~45.3ms   p99=~79.0ms
+store write effect_intent          n=20000   p50=~17.2ms   p95=~47.6ms   p99=~83.0ms
+store write finish                 n=10000   p50=~15.3ms   p95=~41.7ms   p99=~70.9ms
+store write, all operations        n=50000   p50=~16.4ms   p95=~45.8ms   p99=~78.1ms
+database at the end: 707 MB (runs 197 MB, journal 386 MB, waits 48 MB), 240000 payouts waiting
 --- containers at the end
-durable-agent-workflows-api-1 0.00% 13.69MiB / 256MiB
-durable-agent-workflows-fakes-1 6.04% 51.5MiB / 128MiB
-durable-agent-workflows-jobs-1 0.26% 27.26MiB / 128MiB
-durable-agent-workflows-postgres-1 2.56% 751MiB / 1.5GiB
-durable-agent-workflows-redis-1 0.39% 28.76MiB / 128MiB
-durable-agent-workflows-s3-1 0.11% 36.23MiB / 128MiB
-durable-agent-workflows-scheduler-1 1.58% 17.07MiB / 128MiB
-durable-agent-workflows-worker-v1-1 0.19% 33.88MiB / 256MiB
-durable-agent-workflows-worker-v2-1 9.11% 12.23MiB / 256MiB
+durable-agent-workflows-api-1 0.00% 9.922MiB / 256MiB
+durable-agent-workflows-fakes-1 0.00% 34.7MiB / 128MiB
+durable-agent-workflows-jobs-1 0.12% 18.37MiB / 128MiB
+durable-agent-workflows-postgres-1 3.24% 950.3MiB / 1.5GiB
+durable-agent-workflows-redis-1 0.27% 8.031MiB / 128MiB
+durable-agent-workflows-s3-1 0.06% 15.75MiB / 128MiB
+durable-agent-workflows-scheduler-1 1.31% 19.57MiB / 128MiB
+durable-agent-workflows-worker-v1-1 0.09% 23.22MiB / 256MiB
+durable-agent-workflows-worker-v2-1 0.13% 12.18MiB / 256MiB

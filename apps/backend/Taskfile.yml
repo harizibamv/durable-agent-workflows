@@ -3,7 +3,8 @@ tasks:
   default: { cmds: [task --list], silent: true }
   check:
     desc: Format check, vet, lint, build, unit tests and vulnerability scan
-    deps: [fmt, vet, lint, build, test, vuln]
+    # In order, because parallel cold builds can use up the memory of a laptop.
+    cmds: [{ task: fmt }, { task: build }, { task: vet }, { task: test }, { task: lint }, { task: vuln }]
   fmt: { cmds: ['test -z "$(gofmt -l .)"'] }
   vet: { cmds: ["go vet -tags integration,failure ./..."] }
   lint: { cmds: ["golangci-lint run ./..."] }

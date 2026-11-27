@@ -103,13 +103,13 @@ func post(ctx context.Context, client *http.Client, url, token string, body any)
 	if err != nil {
 		return err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(raw))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(raw)) //nolint:gosec // the address is a flag of this test tool
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
-	res, err := client.Do(req)
+	res, err := client.Do(req) //nolint:gosec // same
 	if err != nil {
 		return err
 	}
