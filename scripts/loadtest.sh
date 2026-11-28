@@ -3,7 +3,7 @@
 # Usage: scripts/loadtest.sh starts|waiting|recovery [flags]. It DELETES the local Compose data first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export MSYS_NO_PATHCONV=1
+export MSYS_NO_PATHCONV=1 TRACE_SAMPLE_RATIO=0.05
 mem() { docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' | grep '^durable-agent-workflows' | sort; }
 
 docker compose --profile loadtest build -q 2>/dev/null

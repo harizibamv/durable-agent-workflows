@@ -71,7 +71,7 @@ func run(ctx context.Context, args []string) error {
 		return token(cfg, args)
 	}
 
-	shutdownTracing, err := telemetry.SetupTracing(ctx, cfg, mode)
+	shutdownTracing, err := telemetry.SetupTracing(ctx, cfg, log, mode)
 	if err != nil {
 		return err
 	}

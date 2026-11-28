@@ -4,10 +4,12 @@ package telemetry
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/collectors"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+	"github.com/rs/zerolog"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
@@ -98,7 +100,7 @@ func NewMetrics() *Metrics {
 }
 
 // SetupTracing installs the global tracer. Without an endpoint, spans are created for log correlation but not exported.
-func SetupTracing(ctx context.Context, cfg *config.Config, mode string) (func(context.Context) error, error) {
+func SetupTracing(ctx context.Context, cfg *config.Config, log zerolog.Logger, mode string) (func(context.Context) error, error) {
 	res := resource.NewSchemaless(
 		attribute.String("service.name", config.ServiceName+"-"+mode),
 		attribute.String("deployment.environment.name", cfg.Env),
@@ -108,12 +110,17 @@ func SetupTracing(ctx context.Context, cfg *config.Config, mode string) (func(co
 		trace.WithSampler(trace.ParentBased(trace.TraceIDRatioBased(cfg.Telemetry.SampleRatio))),
 	}
 	if cfg.Telemetry.OTLPEndpoint != "" {
-		exporter, err := otlptracehttp.New(ctx, otlptracehttp.WithEndpointURL(cfg.Telemetry.OTLPEndpoint))
+		// The setting is a base address, as in the OpenTelemetry specification. The option wants the full path.
+		endpoint := strings.TrimSuffix(cfg.Telemetry.OTLPEndpoint, "/") + "/v1/traces"
+		exporter, err := otlptracehttp.New(ctx, otlptracehttp.WithEndpointURL(endpoint))
 		if err != nil {
 			return nil, fmt.Errorf("create trace exporter: %w", err)
 		}
 		opts = append(opts, trace.WithBatcher(exporter))
 	}
+	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+		log.Warn().Err(err).Msg("tracing failed; workflows are not affected")
+	}))
 	tp := trace.NewTracerProvider(opts...)
 	otel.SetTracerProvider(tp)
 	otel.SetTextMapPropagator(propagation.TraceContext{})

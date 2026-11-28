@@ -23,6 +23,9 @@ An earlier attempt at the 1,000 schedules stopped after 699 s, because a worker 
 timeout while the computer was overloaded. The test now restarts such a worker, as a supervisor would, and reports how often
 that happened (0 times in the run above).
 
+A later set of 200 other schedules on the final code: 421 kills, 0 duplicate and 0 missing payouts. Two runs in between failed
+on connection errors in the test setup; see "Known test flake" in [PROGRESS.md](PROGRESS.md).
+
 ## 50 starts per second for 10 minutes
 
 `bash scripts/loadtest.sh starts`, commit `f55eca3`, 20 other containers. 30,000 of 30,000 payouts were accepted and reached

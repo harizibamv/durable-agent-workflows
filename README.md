@@ -38,8 +38,8 @@ docker compose --profile demo down
 The demo stops all workers during the wait, deploys version 2 while version 1 waits, kills a worker right after the
 bank accepted the money, and shows that the bank's ledger still has exactly one payout.
 
-The API reference is at <http://localhost:18110/docs>. Add `--profile observability` for Prometheus (18130) and
-Jaeger (18131). No paid account is needed: the real language model is used only if you set both `LLM_PROVIDER=anthropic`
+The API reference is at <http://localhost:18110/docs>. For Prometheus (18130) and
+Jaeger (18131), run `OTLP_ENDPOINT=http://jaeger:4318 docker compose --profile observability up -d`. No paid account is needed: the real language model is used only if you set both `LLM_PROVIDER=anthropic`
 and `ANTHROPIC_API_KEY`.
 
 ## Architecture
