@@ -450,10 +450,4 @@ Threats and defences are in [docs/DESIGN.md](docs/DESIGN.md#8-trust-boundaries-a
   never been run against the real services.
 - There is no cleanup of old payload objects; use a bucket lifecycle rule.
 - For real payouts, consider [Temporal](https://temporal.io) first. It offers the same model with far more features and years of production
-  use. This project shows how such an engine works.
-
-## 🙏 Credits
-
-The architecture is based on a series of diagrams on durable agent workflows by Akshay Shinde
-(@ConsciousRide). They are not included here; the diagrams in this repository are my own.
-The service started from the [go-boilerplate](LICENSE-go-boilerplate) project, used under its MIT licence.
+  use.
