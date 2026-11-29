@@ -50,6 +50,45 @@ contributed was not separated.
 A separate, almost idle PostgreSQL ([probe-after.txt](results/probe-after.txt), 20 commits/s) had a commit p99 of 41 ms just after the good run and 72 ms
 ([probe.txt](results/probe.txt)) earlier. On this computer, a p99 near 50 ms is mostly a measurement of the computer.
 
+## Raising the load until it breaks
+
+`bash scripts/loadsteps.sh`, commit `26e1da4` plus a setting that raises the per-user rate limit (200/s by default), 27 other
+containers, now mostly idle. One worker, 20 s per step, on one stack, so later steps start with more waiting payouts. Every request
+succeeded. Output: [load-steps.txt](results/load-steps.txt) and [load-steps-workers.txt](results/load-steps-workers.txt).
+
+| Starts/s | Payouts | All waiting after | Pickup p50 / p99 | Step commit p99 | `POST` p99 | PostgreSQL CPU |
+|---|---|---|---|---|---|---|
+| 10 | 200 | 21 s | 56 / 599 ms | ~9.6 ms | 165 ms | 11% |
+| 25 | 500 | 21 s | 63 / 794 ms | ~41.8 ms | 313 ms | 17% |
+| 50 | 1,000 | 21 s | 60 / 414 ms | ~25.0 ms | 325 ms | 34% |
+| 100 | 2,000 | 21 s | 60 / 551 ms | ~10.0 ms | 445 ms | 75% |
+| 200 | 4,000 | 21 s | 86 / 481 ms | ~74.1 ms | 85 ms | 175% |
+| 400 | 8,000 | 21 s | 80 / 451 ms | ~33.1 ms | 240 ms | 397% |
+| 600 | 12,000 | 24 s | 2.44 / 3.96 s | ~33.4 ms | 260 ms | not sampled |
+| 800 | 16,000 | 31 s | 6.70 / 11.07 s | ~26.3 ms | 89 ms | 497% |
+| 800, repeated | 16,000 | 39 s | 11.45 / 18.21 s | ~59.3 ms | 368 ms | not sampled |
+| 800, **two workers** | 16,000 | 24 s | 2.41 / 3.57 s | not comparable | 437 ms | 635% |
+
+One worker keeps up at 400/s and falls behind at 600/s. Which resource stops it was not investigated; a second worker helped, so
+the database was not the only limit. The p99 values below the limit do not rise with the load, and 200/s
+misses the 50 ms commit target while 400/s meets it. At 20 s per step, p99 mostly shows short disturbances on the computer.
+
+## The open-run count: before and after
+
+The first comparison above changed two things at once, the code and how busy the computer was. This one changes only the API image, on
+the same database with 92,000 to 112,000 open runs, at 200 starts/s for 20 s, in the order before, after, after, before, before, after.
+Output: [open-runs-ab.txt](results/open-runs-ab.txt).
+
+| Round | Count queries, before / after | Database time counting, before / after | `POST` p99, before / after |
+|---|---|---|---|
+| 1 | 12 / 2 | 221 / 38 ms | 19 / 57 ms |
+| 2 | 13 / 2 | 297 / 97 ms | 160 / 189 ms |
+| 3 | 28 / 2 | 1,940 / 126 ms | 420 / 90 ms |
+
+The fix removes 89% of the count queries. The waste is largest when a count is slow (69 ms in round 3), because more requests arrive during it. **Latency
+shows no clear difference**: it varies more between rounds than between versions. So most of the improvement between
+the two 10-minute runs above may come from the quieter computer.
+
 ## 250,000 waiting, 10,000 released at once
 
 `bash scripts/loadtest.sh waiting`, commit `f55eca3`, 23 other containers, about 1.5 min. One payout really runs to its approval wait. Its rows are then

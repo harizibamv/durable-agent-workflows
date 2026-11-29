@@ -1,0 +1,61 @@
+Same stack, same load, only the API image differs. before = API of commit 45cc0f5, after = API of 26e1da4. Other running containers: 29
+=== round 1, before (durable-agent-workflows:ab-before), open runs: 91700
+started 4000 in 20.001s (200.0/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=6.32ms    p95=9.99ms    p99=19.12ms   max=73.941ms
+store write, all operations        n=16000   p50=~7.6ms    p95=~15.8ms   p99=~19.4ms
+pickup of a new run                n=4000    p50=59.08ms   p95=132.54ms  p99=550.99ms  max=662.831ms
+count(*) statements, calls | mean ms | total ms | text:
+12|18.4|221|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|25.6|51|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+2|42.9|86|SELECT (SELECT min(available_at) FROM runs WHERE status = 'runnable' AND available_at <= $1), (SELECT count(*)
+2|21.7|43|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3
+=== round 1, after (durable-agent-workflows:local), open runs: 95700
+started 4000 in 20.002s (200.0/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=6.89ms    p95=18.54ms   p99=57.02ms   max=129.874ms
+store write, all operations        n=16000   p50=~8.2ms    p95=~19.1ms   p99=~34.8ms
+pickup of a new run                n=4000    p50=61.89ms   p95=153.38ms  p99=480.56ms  max=602.038ms
+count(*) statements, calls | mean ms | total ms | text:
+2|18.9|38|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|54.8|110|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3
+1|31.6|32|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+1|44.9|45|SELECT (SELECT min(available_at) FROM runs WHERE status = $3 AND available_at <= $1), (SELECT count(*) FROM ou
+=== round 2, after (durable-agent-workflows:local), open runs: 99700
+started 4000 in 20.042s (199.6/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=19.34ms   p95=104.91ms  p99=188.58ms  max=239.165ms
+store write, all operations        n=16000   p50=~18.0ms   p95=~64.0ms   p99=~124.9ms
+pickup of a new run                n=4000    p50=399.7ms   p95=1.20616s  p99=1.3076s   max=1.34515s
+count(*) statements, calls | mean ms | total ms | text:
+2|48.6|97|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|79.3|159|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3
+1|130.8|131|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+1|192.3|192|SELECT (SELECT min(available_at) FROM runs WHERE status = $3 AND available_at <= $1), (SELECT count(*) FROM ou
+=== round 2, before (durable-agent-workflows:ab-before), open runs: 103700
+started 4000 in 20.034s (199.7/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=9.55ms    p95=43.63ms   p99=159.89ms  max=300.227ms
+store write, all operations        n=16000   p50=~10.4ms   p95=~30.7ms   p99=~49.6ms
+pickup of a new run                n=4000    p50=70.42ms   p95=447.63ms  p99=768.53ms  max=856.922ms
+count(*) statements, calls | mean ms | total ms | text:
+13|22.9|297|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|47.7|95|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3
+1|226.6|227|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+1|218.4|218|SELECT (SELECT min(available_at) FROM runs WHERE status = $3 AND available_at <= $1), (SELECT count(*) FROM ou
+=== round 3, before (durable-agent-workflows:ab-before), open runs: 107700
+started 4000 in 20.005s (199.9/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=15.3ms    p95=182.28ms  p99=420.2ms   max=495.631ms
+store write, all operations        n=16000   p50=~14.6ms   p95=~62.6ms   p99=~143.5ms
+pickup of a new run                n=4000    p50=175.88ms  p95=1.3415s   p99=1.40708s  max=1.434461s
+count(*) statements, calls | mean ms | total ms | text:
+28|69.3|1940|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|97.4|195|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+2|139.1|278|SELECT (SELECT min(available_at) FROM runs WHERE status = $3 AND available_at <= $1), (SELECT count(*) FROM ou
+2|39.3|79|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3
+=== round 3, after (durable-agent-workflows:local), open runs: 111700
+started 4000 in 20.001s (200.0/s), failures map[], reached the approval wait: 4000 after 21s
+POST /workflows                    n=4000    p50=13.11ms   p95=54.9ms    p99=90.08ms   max=193.109ms
+store write, all operations        n=16000   p50=~14.8ms   p95=~47.4ms   p99=~71.4ms
+pickup of a new run                n=4000    p50=103.43ms  p95=989.72ms  p99=1.13436s  max=1.194913s
+count(*) statements, calls | mean ms | total ms | text:
+2|92.1|184|SELECT status, count(*) FROM runs WHERE closed_at IS NULL GROUP BY status
+2|62.8|126|SELECT count(*) FROM runs WHERE tenant_id = $1 AND status IN ($2 /*, ... */)
+2|83.2|166|SELECT (SELECT min(available_at) FROM runs WHERE status = $3 AND available_at <= $1), (SELECT count(*) FROM ou
+2|21.8|44|SELECT count(*) FROM runs WHERE tenant_id = $1 AND workflow_id LIKE $2 AND status = $3

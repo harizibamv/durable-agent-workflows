@@ -17,6 +17,7 @@ A durable workflow engine in Go. First use case: restaurant settlement payouts.
 | `docker compose up -d --wait` | Full stack, from the repository root |
 | `bash scripts/demo.sh` | End-to-end demo, from the repository root |
 | `bash scripts/loadtest.sh starts\|waiting\|recovery` | Load tests. Deletes the local Compose data first |
+| `bash scripts/loadsteps.sh` | Raise the start rate until it falls behind. Deletes the local Compose data first |
 
 Run independent checks in parallel, but give load and failure tests the machine to themselves.
 
